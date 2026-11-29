@@ -8,7 +8,10 @@ from charservice.services.query import build_query_statement
 def test_query_statement_without_search_parameters_preserves_basic_select():
     statement = build_query_statement(Flaw)
 
-    assert str(statement) == "SELECT flaws.name, flaws.description, flaws.category, flaws.level, flaws.embedding \nFROM flaws"
+    assert (
+        str(statement)
+        == "SELECT flaws.name, flaws.description, flaws.category, flaws.level, flaws.embedding, flaws.display_template \nFROM flaws"
+    )
 
 
 def test_keyword_query_filters_fields_and_limit():
@@ -62,8 +65,7 @@ def test_query_encoder_uses_bge_search_instruction(monkeypatch):
     query_service._encode_query("able to gain knowledge from reading")
 
     assert (
-        encoded_text
-        == "Represent this sentence for searching relevant passages: "
+        encoded_text == "Represent this sentence for searching relevant passages: "
         "able to gain knowledge from reading"
     )
 

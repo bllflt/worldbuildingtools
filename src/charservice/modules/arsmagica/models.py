@@ -24,6 +24,7 @@ class Virtue(SQLModel, table=True):
     )
     tainted: bool | None = Field(default=False)
     embedding: list[float] | None = Field(default=None, sa_type=Vector(384))
+    display_template: str | None = Field(default=None)
     conflicts_with: list["VirtueConflict"] = Relationship(
         sa_relationship_kwargs={
             "primaryjoin": "Virtue.name == VirtueConflict.virtue",
@@ -69,6 +70,7 @@ class CharacterXVirtue(SQLModel, table=True):
         ondelete="CASCADE",
     )
     virtue: str = Field(foreign_key="virtues.name", ondelete="CASCADE")
+    parameters: dict[str, Any] = Field(default_factory=dict, sa_column=Column(JSONB))
 
 
 class Flaw(SQLModel, table=True):
@@ -81,7 +83,7 @@ class Flaw(SQLModel, table=True):
         sa_column_args=[CheckConstraint("level IN ('Minor', 'Major')")],
     )
     embedding: list[float] | None = Field(default=None, sa_type=Vector(384))
-
+    display_template: str | None = Field(default=None)
 
 class CharacterXFlaw(SQLModel, table=True):
     __tablename__ = "character_x_flaw"  # type: ignore[override]
@@ -94,6 +96,7 @@ class CharacterXFlaw(SQLModel, table=True):
         ondelete="CASCADE",
     )
     flaw: str = Field(foreign_key="flaws.name", ondelete="CASCADE")
+    parameters: dict[str, Any] = Field(default_factory=dict, sa_column=Column(JSONB))
 
 
 class AbilityType(SQLModel, table=True):

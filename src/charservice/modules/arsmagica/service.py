@@ -78,6 +78,94 @@ class CharacterTraitService(Generic[TraitT]):
         return session.exec(stmt).all()
 
     @classmethod
+    def get_display_traits_of_character(
+        cls, session: Session, character_id: UUID
+    ) -> Sequence[dict[str, Any]]:
+        association_trait = getattr(cls.association_model, cls.association_field)
+        association_character_id = getattr(
+            cls.association_model, cls.character_id_field
+        )
+        stmt = (
+            select(cls.association_model, cls.model.display_template)
+            .join(cls.model, association_trait == getattr(cls.model, cls.name_field))
+            .where(association_character_id == character_id)
+        )
+        results = session.exec(stmt).all()
+
+        ability_ids = set()
+        for association, _ in results:
+            ability_id = (association.parameters or {}).get("character_ability_id")
+            if isinstance(ability_id, int) and not isinstance(ability_id, bool):
+                ability_ids.add(ability_id)
+
+        ability_display_values: dict[int, str | None] = {}
+        if ability_ids:
+            ability_stmt = (
+                select(CharacterXAbility, Ability.display_template)
+                .join(Ability, CharacterXAbility.ability == Ability.name)
+                .where(
+                    CharacterXAbility.character_id == character_id,
+                    CharacterXAbility.id.in_(ability_ids),
+                )
+            )
+            ability_display_values = {
+                association.id: CharacterTraitService._format_template(
+                    display_template, association.parameters or {}
+                )
+                for association, display_template in session.exec(ability_stmt).all()
+            }
+
+        return [
+            {
+                "name": getattr(association, cls.association_field),
+                "display_value": cls._format_display_value(
+                    display_template,
+                    association.parameters or {},
+                    ability_display_values,
+                ),
+            }
+            for association, display_template in results
+        ]
+
+    @staticmethod
+    def _format_display_value(
+        display_template: str | None,
+        parameters: dict[str, Any],
+        ability_display_values: dict[int, str | None] | None = None,
+    ) -> str | None:
+        if display_template is None:
+            return None
+
+        formatting_parameters = parameters.copy()
+        ability_id = formatting_parameters.get("character_ability_id")
+        if ability_id is not None:
+            if (
+                not isinstance(ability_id, int)
+                or isinstance(ability_id, bool)
+                or ability_display_values is None
+            ):
+                return None
+            ability_display_value = ability_display_values.get(ability_id)
+            if ability_display_value is None:
+                return None
+            formatting_parameters["ability"] = ability_display_value
+
+        return CharacterTraitService._format_template(
+            display_template, formatting_parameters
+        )
+
+    @staticmethod
+    def _format_template(
+        display_template: str | None, parameters: dict[str, Any]
+    ) -> str | None:
+        if display_template is None:
+            return None
+        try:
+            return display_template.format_map(parameters)
+        except KeyError:
+            return None
+
+    @classmethod
     def add_trait_to_character(
         cls,
         session: Session,
@@ -157,9 +245,15 @@ class VirtueService(CharacterTraitService[Virtue]):
 
     @classmethod
     def update_virtue_of_character(
-        cls, session: Session, character_id: UUID, virtue: str
+        cls,
+        session: Session,
+        character_id: UUID,
+        virtue: str,
+        parameters: dict[str, Any] | None = None,
     ) -> None:
-        cls.add_trait_to_character(session, character_id, virtue)
+        cls.add_trait_to_character(
+            session, character_id, virtue, parameters=parameters or {}
+        )
 
     @classmethod
     def remove_virtue_of_character(
@@ -194,9 +288,15 @@ class FlawService(CharacterTraitService[Flaw]):
 
     @classmethod
     def update_flaw_of_character(
-        cls, session: Session, character_id: UUID, flaw: str
+        cls,
+        session: Session,
+        character_id: UUID,
+        flaw: str,
+        parameters: dict[str, Any] | None = None,
     ) -> None:
-        cls.add_trait_to_character(session, character_id, flaw)
+        cls.add_trait_to_character(
+            session, character_id, flaw, parameters=parameters or {}
+        )
 
     @classmethod
     def remove_flaw_of_character(
@@ -244,24 +344,12 @@ class AbilityService(CharacterTraitService[Ability]):
                 "speciality": association.speciality,
                 "exp": association.exp,
                 "score": association.score,
-                "display_value": cls._format_display_value(
+                "display_value": CharacterTraitService._format_template(
                     display_template, association.parameters or {}
                 ),
             }
             for association, display_template in session.exec(stmt).all()
         ]
-
-    @staticmethod
-    def _format_display_value(
-        display_template: str | None, parameters: dict[str, Any]
-    ) -> str | None:
-        if display_template is None:
-            return None
-
-        try:
-            return display_template.format_map(parameters)
-        except KeyError:
-            return None
 
     @classmethod
     def update_ability_of_character(

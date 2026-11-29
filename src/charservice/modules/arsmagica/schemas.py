@@ -40,6 +40,8 @@ class CharacterVirtueSchema(BaseModel):
         description="Name of the virtue",
         validation_alias=AliasChoices("name", "virtue"),
     )
+    parameters: dict[str, Any] = Field(default_factory=dict, exclude=True)
+    display_value: str | None = Field(default=None)
 
 
 class CharacterFlawSchema(BaseModel):
@@ -52,6 +54,8 @@ class CharacterFlawSchema(BaseModel):
         description="Name of the flaw",
         validation_alias=AliasChoices("name", "flaw"),
     )
+    parameters: dict[str, Any] = Field(default_factory=dict, exclude=True)
+    display_value: str | None = Field(default=None)
 
 
 class AbilitySchema(BaseModel):

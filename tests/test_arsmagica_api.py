@@ -98,33 +98,39 @@ class TestArsMagicaApiGet:
             description="Learn Art faster",
             category="Hermetic",
             level="Minor",
+            display_template="Affinity with {art}",
         )
         flaw = Flaw(
             name="Cursed",
             description="A persistent curse",
             category="Hermetic",
             level="Major",
+            display_template="Cursed in {place}",
         )
         db_session.add_all([category, character, virtue, flaw])
         db_session.commit()
 
-        for endpoint, name in (
-            ("virtues", virtue.name),
-            ("flaws", flaw.name),
+        for endpoint, name, parameters in (
+            ("virtues", virtue.name, {"art": "Creo"}),
+            ("flaws", flaw.name, {"place": "the forest"}),
         ):
             response = client.post(
                 f"/api/v1/characters/{character.id}/{endpoint}/",
-                json={"name": name},
+                json={"name": name, "parameters": parameters},
             )
             assert response.status_code == 204
 
         response = client.get(f"/api/v1/characters/{character.id}/virtues")
         assert response.status_code == 200
-        assert response.json() == [{"name": virtue.name}]
+        assert response.json() == [
+            {"name": virtue.name, "display_value": "Affinity with Creo"}
+        ]
 
         response = client.get(f"/api/v1/characters/{character.id}/flaws")
         assert response.status_code == 200
-        assert response.json() == [{"name": flaw.name}]
+        assert response.json() == [
+            {"name": flaw.name, "display_value": "Cursed in the forest"}
+        ]
 
     def test_get_virtues(self, db_session, client):
         cat = Category(code="Hermetic")

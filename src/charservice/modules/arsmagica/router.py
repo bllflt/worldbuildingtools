@@ -213,7 +213,7 @@ async def read_ability_details(
 async def read_virtues_of_character(
     character_id: UUID, session: Session = Depends(get_db)
 ) -> list[CharacterVirtueSchema]:
-    results = VirtueService.get_trait_associations_of_character(session, character_id)
+    results = VirtueService.get_display_traits_of_character(session, character_id)
     return [CharacterVirtueSchema.model_validate(result) for result in results]
 
 
@@ -221,7 +221,7 @@ async def read_virtues_of_character(
 async def read_flaws_of_character(
     character_id: UUID, session: Session = Depends(get_db)
 ) -> list[CharacterFlawSchema]:
-    results = FlawService.get_trait_associations_of_character(session, character_id)
+    results = FlawService.get_display_traits_of_character(session, character_id)
     return [CharacterFlawSchema.model_validate(result) for result in results]
 
 
@@ -242,7 +242,9 @@ async def update_virtue_of_character(
     virtue: CharacterVirtueSchema,
     session: Session = Depends(get_db),
 ) -> None:
-    VirtueService.update_virtue_of_character(session, character_id, virtue.name)
+    VirtueService.update_virtue_of_character(
+        session, character_id, virtue.name, parameters=virtue.parameters
+    )
 
 
 @router.post(
@@ -253,7 +255,9 @@ async def update_flaw_of_character(
     flaw: CharacterFlawSchema,
     session: Session = Depends(get_db),
 ) -> None:
-    FlawService.update_flaw_of_character(session, character_id, flaw.name)
+    FlawService.update_flaw_of_character(
+        session, character_id, flaw.name, parameters=flaw.parameters
+    )
 
 
 @router.post(
