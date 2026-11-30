@@ -20,6 +20,9 @@ class VirtueFlawBaseSchema(BaseModel):
     )
     category: CategoryCode = Field(..., description="Category of the virtue/flaw")
     level: VirtueFlawLevelCode = Field(..., description="Level of the virtue/flaw")
+    display_template: str | None = Field(
+        None, description="Template for displaying the virtue/flaw"
+    )
 
 
 class VirtueSchema(VirtueFlawBaseSchema):
@@ -34,7 +37,6 @@ class CharacterVirtueSchema(BaseModel):
     model_config = {
         "from_attributes": True,
     }
-
     name: str = Field(
         ...,
         description="Name of the virtue",
@@ -48,7 +50,6 @@ class CharacterFlawSchema(BaseModel):
     model_config = {
         "from_attributes": True,
     }
-
     name: str = Field(
         ...,
         description="Name of the flaw",
@@ -79,6 +80,7 @@ class CharacterAbilitySchema(BaseModel):
         "from_attributes": True,
     }
 
+    id: int | None = Field(default=None, description="ID of the character-ability association")
     name: str = Field(
         ...,
         description="Name of the ability",

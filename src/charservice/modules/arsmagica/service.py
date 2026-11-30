@@ -340,6 +340,7 @@ class AbilityService(CharacterTraitService[Ability]):
         )
         return [
             {
+                "id": association.id,
                 "name": association.ability,
                 "speciality": association.speciality,
                 "exp": association.exp,

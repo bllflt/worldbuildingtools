@@ -73,6 +73,7 @@ class TestArsMagicaApiGet:
         assert response.status_code == 200
         assert response.json() == [
             {
+                "id": character_ability.id,
                 "name": "Athletics",
                 "speciality": "running",
                 "exp": 15,
@@ -307,6 +308,7 @@ class TestArsMagicaApiGet:
         assert response.status_code == 200
         assert sorted(response.json(), key=lambda x: x["score"]) == [
             {
+                "id": c_x_ability_one.id,
                 "name": "(Dead Language)",
                 "speciality": "grammar",
                 "display_value": "Latin",
@@ -314,6 +316,7 @@ class TestArsMagicaApiGet:
                 "score": 3,
             },
             {
+                "id": c_x_ability_two.id,
                 "name": "(Area) Lore",
                 "speciality": "geography",
                 "display_value": "Kent Lore",
@@ -321,6 +324,7 @@ class TestArsMagicaApiGet:
                 "score": 4,
             },
             {
+                "id": c_x_ability_three.id,
                 "name": "Medicine",
                 "speciality": "diagnosis",
                 "display_value": None,
