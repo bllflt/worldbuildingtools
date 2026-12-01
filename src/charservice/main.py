@@ -1,7 +1,11 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastmcp import FastMCP
 from fastmcp.server.auth.providers.jwt import JWTVerifier
+from fastmcp.utilities.lifespan import combine_lifespans
+from starlette.concurrency import run_in_threadpool
 
 from charservice.config import config
 from charservice.mcp.character_connections import mcp as mcp_character_connections
@@ -20,6 +24,7 @@ from charservice.routers import (
     partnership_participants,
     partnerships,
 )
+from charservice.services.query import get_embedding_model
 
 verfier = JWTVerifier(
     public_key=config.jwt_secret,
@@ -31,7 +36,17 @@ mcp.mount(mcp_characters)
 mcp.mount(mcp_character_connections)
 mcp_app = mcp.http_app("/")
 
-app = FastAPI(lifespan=mcp_app.lifespan)
+
+@asynccontextmanager
+async def model_lifespan(app: FastAPI):
+    await run_in_threadpool(get_embedding_model)
+    try:
+        yield
+    finally:
+        get_embedding_model.cache_clear()
+
+
+app = FastAPI(lifespan=combine_lifespans(model_lifespan, mcp_app.lifespan))
 app.mount("/mcp", mcp_app)
 
 app.add_middleware(

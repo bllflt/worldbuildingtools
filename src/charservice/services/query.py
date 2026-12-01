@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 from importlib import import_module
 from typing import Any, Literal, TypeAlias, TypeVar
 from uuid import UUID
@@ -17,14 +17,14 @@ EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 QUERY_INSTRUCTION_PREFIX = "Represent this sentence for searching relevant passages: "
 
 
-@lru_cache(maxsize=1)
-def _get_embedding_model() -> Any:
-    SentenceTransformer = import_module("sentence_transformers").SentenceTransformer
-    return SentenceTransformer(EMBEDDING_MODEL_NAME)
+@cache
+def get_embedding_model() -> Any:
+    TextEmbedding = import_module("fastembed").TextEmbedding
+    return TextEmbedding(model_name=EMBEDDING_MODEL_NAME, threads=2)
 
 
 def _encode_query(query: str) -> Any:
-    return _get_embedding_model().encode(f"{QUERY_INSTRUCTION_PREFIX}{query}")
+    return next(get_embedding_model().embed(f"{QUERY_INSTRUCTION_PREFIX}{query}")).tolist()
 
 
 def _model_field(model: type[T], field: str) -> Any:

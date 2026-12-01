@@ -15,8 +15,9 @@ ENV PATH="/opt/venv/bin:$PATH"
 # Copy requirements file first to leverage Docker layer cache
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-RUN pip install --no-cache-dir numpy torch --index-url https://download.pytorch.org/whl/cpu
-RUN pip install -U sentence-transformers
+#RUN pip install --no-cache-dir numpy torch --index-url https://download.pytorch.org/whl/cpu
+#RUN pip install -U sentence-transformers
+RUN pip install -U fastembed
 
 # Stage 2: Final minimal run-time image
 FROM python:3.14-slim AS runner
@@ -40,7 +41,7 @@ COPY --from=builder /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Pre-download and cache the specific model
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('BAAI/bge-small-en-v1.5')"
+#RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('BAAI/bge-small-en-v1.5')"
 
 # Copy application source code
 COPY --chown=appuser:appgroup src/ ./src/
