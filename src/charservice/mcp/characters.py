@@ -11,7 +11,7 @@ mcp = FastMCP("Character Tools")
 
 
 @mcp.tool()
-def get_character_id_list() -> list[tuple[str, int]]:
+def get_character_id_list() -> list[tuple[str, UUID]]:
     """
     A list of all character names and ids.
     """
@@ -47,7 +47,7 @@ def get_character_summary(
 
 
 @mcp.tool()
-def search_character_by_name_substring(name_substring: str) -> list[tuple[str, int]]:
+def search_character_by_name_substring(name_substring: str) -> list[tuple[str, UUID]]:
     """
     A list of character names and their ids that contain the given substring.
     """
