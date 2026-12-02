@@ -1,6 +1,7 @@
 services:
   db:
     image: pgvector/pgvector:0.8.7-pg18-trixie 
+    pull_policy: ${PULL_POLICY:-missing}
     restart: always
     container_name: PostgreSQL
     environment:
@@ -13,6 +14,7 @@ services:
       - "5432:5432"
   redis:
     image: redis:latest
+    pull_policy: ${PULL_POLICY:-missing}
     restart: always
     container_name: Redis
     volumes:
@@ -22,6 +24,7 @@ services:
     command: redis-server --appendonly yes
   nginx:
     image: nginx:latest
+    pull_policy: ${PULL_POLICY:-missing}
     restart: always
     container_name: nginx 
     volumes:
@@ -33,8 +36,11 @@ services:
     - "80:80"
     - "443:443"
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     image: api:latest
+    pull_policy: build
     restart: always
     container_name: api
     volumes:
