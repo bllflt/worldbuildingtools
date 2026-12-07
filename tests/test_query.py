@@ -1,3 +1,5 @@
+from array import array
+
 from sqlalchemy.dialects import postgresql
 
 from charservice.modules.arsmagica.models import Flaw
@@ -55,12 +57,12 @@ def test_query_encoder_uses_bge_search_instruction(monkeypatch):
     encoded_text = None
 
     class EmbeddingModel:
-        def encode(self, text):
+        def embed(self, text):
             nonlocal encoded_text
             encoded_text = text
-            return [0.0] * 384
+            return iter([array("f", [0.0] * 384)])
 
-    monkeypatch.setattr(query_service, "_get_embedding_model", lambda: EmbeddingModel())
+    monkeypatch.setattr(query_service, "get_embedding_model", lambda: EmbeddingModel())
 
     query_service._encode_query("able to gain knowledge from reading")
 

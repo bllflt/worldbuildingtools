@@ -55,7 +55,7 @@ services:
 
 secrets:
   postgres-passwd:
-    file: ./secrets/postgres-passwd.txt
+    file: "${PG_SECRET_FILE:?PG_SECRET_FILE must be set}"
 
 volumes:
   redis_data:
