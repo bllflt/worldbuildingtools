@@ -7,7 +7,7 @@ anyio==4.13.0
 attrs==26.1.0
 Authlib==1.9.10
 bcrypt==5.0.0
-beartype==0.22.9
+beartype==0.23.1
 build==1.6.1
 cachetools==7.1.1
 caio==0.12.10
