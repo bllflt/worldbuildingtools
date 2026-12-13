@@ -1,6 +1,5 @@
 import json
 from dataclasses import dataclass
-from pathlib import Path
 from uuid import UUID
 
 import httpx
@@ -44,7 +43,6 @@ async def enque_caption_work(
     if c is None:
         return
     current_description = c.appearance
-    image_file = Path(config.image_dir).joinpath(data.image)
 
     token = create_access_token({"sub": "apifast"})
     url = f"{config.llm_proxy_url}/api/v1/captions"
@@ -54,7 +52,7 @@ async def enque_caption_work(
                 url,
                 json={
                     "character_id": str(character_id),
-                    "image_file": str(image_file),
+                    "image_file": str(data.image),
                     "current_description": current_description,
                 },
                 headers={"Authorization": f"Bearer {token}"},
