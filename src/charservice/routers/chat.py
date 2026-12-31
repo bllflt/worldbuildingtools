@@ -60,14 +60,31 @@ async def get_client_message(
         return None
 
 
-@router.post("/chat/get_history")
+@router.get("/chat/history")
 async def get_client_history(current_user: str = Depends(get_current_user)):
 
     token = create_access_token({"sub": "apifast"})
-    url = f"{config.llm_proxy_url}/api/v1/chat/get_history/{current_user}"
+    url = f"{config.llm_proxy_url}/api/v1/chat/history/{current_user}"
     try:
         async with httpx.AsyncClient() as client:
-            response = await client.post(
+            response = await client.get(
+                url,
+                headers={"Authorization": f"Bearer {token}"},
+                timeout=30.0,
+            )
+            response.raise_for_status()
+            return response.json()
+    except Exception:
+        return None
+
+@router.delete("/chat/history")
+async def delete_client_history(current_user: str = Depends(get_current_user)):
+
+    token = create_access_token({"sub": "apifast"})
+    url = f"{config.llm_proxy_url}/api/v1/chat/history/{current_user}"
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.delete(
                 url,
                 headers={"Authorization": f"Bearer {token}"},
                 timeout=30.0,

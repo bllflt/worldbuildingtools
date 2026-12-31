@@ -82,19 +82,20 @@ class ImageJobRequest:
     character_id: str
 
 
-@router.post("/api/v1/characters/generate-image")
+@router.post("/api/v1/characters/generate-image", status_code=status.HTTP_202_ACCEPTED)
 async def generate_character_image(
     message: ImageJobRequest,
     permitted_stories: set[str] = Depends(get_permitted_stories),
 ) -> None:
 
-    url = f"{config.llm_proxy_url}/api/v1/images"
+    url = f"{config.llm_proxy_url}/api/v1/jobs"
     token = create_access_token({"sub": "apifast"})
     try:
         async with httpx.AsyncClient() as client:
             response = await client.post(
                 url,
                 json={
+                    "type": "image",
                     "character_id": str(message.character_id),
                     "permitted_stories": list(permitted_stories),
                 },
